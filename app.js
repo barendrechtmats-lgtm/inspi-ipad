@@ -735,7 +735,7 @@ function addDialog() {
         if (dup) { toast(`Already in INSPI: ${dup.name}`); continue; }
         const label = guessSiteName(url);
         const d = freeDir(`data/${folderKey}`, safeName(label), taken);
-        const meta = { name: label, description: '', kind: 'website', url, ...(url !== raw.trim() ? { sourceUrl: raw.trim() } : {}), added: new Date().toISOString(), tags: [], autoName: true };
+        const meta = { name: label, description: '', kind: 'website', url, addedFrom: 'iPad', ...(url !== raw.trim() ? { sourceUrl: raw.trim() } : {}), added: new Date().toISOString(), tags: [], autoName: true };
         changes.push({ path: `${d}/item.json`, b64: toB64(textBytes(jsonText(meta))) });
         added.push(label);
       }
@@ -748,7 +748,7 @@ function addDialog() {
         const th = await thumbFor(f, kind);
         const thumb = th?.blob || (th instanceof Blob ? th : null);
         if (thumb) changes.push({ path: `${d}/thumb.jpg`, b64: toB64(new Uint8Array(await thumb.arrayBuffer())) });
-        const meta = { name: prettyName(stem), description: '', kind, entry, source: 'iPad', added: new Date().toISOString(), tags: [], ...(th?.duration ? { duration: Math.round(th.duration * 10) / 10, size: th.size } : {}) };
+        const meta = { name: prettyName(stem), description: '', kind, entry, addedFrom: 'iPad', added: new Date().toISOString(), tags: [], ...(th?.duration ? { duration: Math.round(th.duration * 10) / 10, size: th.size } : {}) };
         changes.push({ path: `${d}/item.json`, b64: toB64(textBytes(jsonText(meta))) });
         added.push(meta.name);
       }
