@@ -5,7 +5,7 @@
 //      ./v/<commit sha>/<repo path> a file as it was in one commit; an HTML item's own scripts, styles and
 //                                   pictures load the same way through their relative links
 // Nothing here is sent anywhere but api.github.com.
-const SHELL_CACHE = 'inspi-shell-v1';
+const SHELL_CACHE = 'inspi-shell-v2';
 const FILES_CACHE = 'inspi-files-v1';
 const SHELL = ['./', './index.html', './app.css', './app.js', './art.js', './icons.js', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 
@@ -66,17 +66,18 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(serveShell(e.request));
 });
 
-// The app: the newest copy when online, the kept copy otherwise (and kept up to date in the background).
+// The app: the newest copy when online (so a new version shows at once), the kept copy when offline.
 async function serveShell(req) {
   const cache = await caches.open(SHELL_CACHE);
   const key = req.mode === 'navigate' ? './index.html' : req;
-  const hit = await cache.match(key, { ignoreSearch: true });
-  const net = fetch(req.mode === 'navigate' ? './index.html' : req, { cache: 'no-cache' }).then((r) => {
+  try {
+    const r = await fetch(req.mode === 'navigate' ? './index.html' : req, { cache: 'no-cache' });
     if (r.ok) cache.put(key, r.clone());
     return r;
-  });
-  if (hit) { net.catch(() => {}); return hit; }
-  return net.catch(() => new Response('Offline, and this part of INSPI was never opened online.', { status: 503 }));
+  } catch {
+    const hit = await cache.match(key, { ignoreSearch: true });
+    return hit || new Response('Offline, and this part of INSPI was never opened online.', { status: 503 });
+  }
 }
 
 async function serveFile(req, mode, sha, path) {
